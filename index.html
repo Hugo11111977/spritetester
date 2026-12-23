@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprite-Sheet Tester (WebP / PNG)</title>
+  <style>
+    :root {
+      --bg-base: #12110f;
+      --bg-panel: #1b1916;
+      --bg-elevated: #25221d;
+      --bg-hover: #302c25;
+      --border: #3a342b;
+      --border-strong: #5a4e3d;
+      --text-main: #f2ece1;
+      --text-muted: #a69c8b;
+      --accent: #d89e43;
+      --accent-hover: #e8b45c;
+      --accent-soft: rgba(216, 158, 67, 0.16);
+      --danger: #d96b52;
+      --ok: #78b36b;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #c98a2c, #8a5614);
+      display: grid;
+      place-items: center;
+      color: #16130e;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Inputs */
+    button, select, input[type="number"] {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #17130d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    select, input[type="number"] {
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #17130d;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #17130d;
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 30px;
+      height: 28px;
+      padding: 1px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      min-height: calc(100vh - 61px);
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Controls */
+    aside {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 960px) {
+      aside {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      font-size: 12px;
+    }
+
+    .meta-grid span:nth-child(odd) {
+      color: var(--text-muted);
+    }
+
+    .meta-grid span:nth-child(even) {
+      font-family: var(--font-mono);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .uv-box {
+      background: #14120f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+    }
+
+    .uv-item {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .uv-item strong {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Main Stage */
+    main {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .badge.gold {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 420px;
+    }
+
+    .canvas-grid.split {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+
+    @media (max-width: 1180px) {
+      .canvas-grid.split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viewport-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 360px;
+    }
+
+    .viewport-header {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .viewport-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      min-height: 320px;
+    }
+
+    /* Transparency Backgrounds */
+    .bg-checker {
+      background-color: #2b2926;
+      background-image:
+        linear-gradient(45deg, #3c3934 25%, transparent 25%),
+        linear-gradient(-45deg, #3c3934 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #3c3934 75%),
+        linear-gradient(-45deg, transparent 75%, #3c3934 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .bg-dark {
+      background: #11100e;
+    }
+
+    .bg-light {
+      background: #f0ece4;
+    }
+
+    .bg-desert {
+      background: #c89f72;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 4px;
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Dropzone Empty State */
+    .empty-state {
+      position: absolute;
+      inset: 18px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 24px;
+      background: rgba(18, 17, 15, 0.78);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .empty-state:hover {
+      border-color: var(--accent);
+      background: rgba(216, 158, 67, 0.06);
+    }
+
+    .empty-state .icon {
+      font-size: 36px;
+      opacity: 0.9;
+    }
+
+    .empty-state h2 {
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    /* Global Drag Overlay */
+    .drag-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 17, 15, 0.88);
+      border: 4px dashed var(--accent);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .drag-overlay.visible {
+      display: flex;
+    }
+
+    .drag-overlay h2 {
+      color: var(--accent-hover);
+      font-size: 22px;
+    }
+
+    /* Status / Toast Message */
+    .status-msg {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.error {
+      border-color: var(--danger);
+      color: #f4a493;
+      background: rgba(217, 107, 82, 0.12);
+    }
+
+    .status-msg.ok {
+      border-color: var(--ok);
+      color: #b7dfa9;
+      background: rgba(120, 179, 107, 0.12);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="drag-overlay" id="dragOverlay">
+    <div style="font-size:48px;">🖼️</div>
+    <h2>WebP- oder PNG-Sprite-Sheet hier ablegen</h2>
+    <p style="color:#a69c8b;">Die Datei bleibt lokal im Browser und wird nicht hochgeladen.</p>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">2.5D</div>
+      <div>
+        <h1>Sprite-Sheet Tester (WebP / PNG)</h1>
+        <p>Vorschau, Raster- &amp; UV-Prüfung für isometrische 4×4- / 2×2-Sprites</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <input type="file" id="fileInput" accept=".webp,.png,image/webp,image/png" hidden />
+      <button class="primary" id="openFileBtn">📂 Datei auswählen (.webp / .png)</button>
+      <button id="toggleSheetBtn" class="active" title="Gesamtes Sprite-Sheet ein-/ausblenden">🗂️ Gesamtansicht</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar Controls -->
+    <aside>
+      <div id="statusMsg" class="status-msg"></div>
+
+      <!-- File Metadata -->
+      <section class="card">
+        <div class="card-title">
+          <span>Datei-Info</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">LOKAL</span>
+        </div>
+        <div class="meta-grid">
+          <span>Dateiname:</span><span id="metaName">—</span>
+          <span>Auflösung:</span><span id="metaDims">—</span>
+          <span>Dateigröße:</span><span id="metaSize">—</span>
+          <span>Einzel-Frame:</span><span id="metaFrame">—</span>
+        </div>
+      </section>
+
+      <!-- Grid Configuration -->
+      <section class="card">
+        <div class="card-title">Raster-Konfiguration</div>
+        <div class="field">
+          <label for="presetSelect">Vorlage</label>
+          <select id="presetSelect">
+            <option value="4x4" selected>4×4 (Animiert, 4 Ansichten)</option>
+            <option value="2x2">2×2 (Statisch, 4 Ansichten)</option>
+            <option value="1x4">1×4 (Animiert, 1 Ansicht)</option>
+            <option value="custom">Benutzerdefiniert</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="rowsInput">Zeilen (Ansichten)</label>
+            <input type="number" id="rowsInput" min="1" max="16" value="4" />
+          </div>
+          <div class="field">
+            <label for="colsInput">Spalten (Frames)</label>
+            <input type="number" id="colsInput" min="1" max="16" value="4" />
+          </div>
+        </div>
+        <p class="hint">
+          Tipp: Bei <span class="mono">4×4</span> liegen die 4 Ansichten in den Zeilen und die 4 Animationsschritte in den Spalten.
+        </p>
+      </section>
+
+      <!-- Direction / Row Controls -->
+      <section class="card">
+        <div class="card-title">
+          <span>Blickrichtung (Zeile)</span>
+          <button id="autoRotateBtn" style="padding:3px 8px; font-size:11px;">🔄 Auto-Drehen</button>
+        </div>
+        <div class="grid-4" id="directionButtons">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Animation & Display Settings -->
+      <section class="card">
+        <div class="card-title">Wiedergabe &amp; Darstellung</div>
+
+        <div class="field">
+          <label for="fpsSlider">
+            <span>Geschwindigkeit (FPS)</span>
+            <span class="mono" id="fpsValue">6 FPS</span>
+          </label>
+          <input type="range" id="fpsSlider" min="1" max="24" value="6" />
+        </div>
+
+        <div class="field">
+          <label for="zoomSlider">
+            <span>Zoom</span>
+            <span class="mono" id="zoomValue">1.5×</span>
+          </label>
+          <input type="range" id="zoomSlider" min="0.5" max="4" step="0.1" value="1.5" />
+        </div>
+
+        <div class="field">
+          <label for="bgSelect">Hintergrund (Transparenz-Test)</label>
+          <div class="row">
+            <select id="bgSelect" style="flex:1;">
+              <option value="checker" selected>Schachbrett</option>
+              <option value="dark">Dunkel</option>
+              <option value="light">Hell</option>
+              <option value="desert">Western-Wüste (#c89f72)</option>
+              <option value="custom">Eigene Farbe</option>
+            </select>
+            <input type="color" id="bgColorPicker" value="#4a6b48" title="Eigene Hintergrundfarbe" style="display:none;" />
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; flex-direction:column; gap:4px;">
+          <label class="toggle-row">
+            <span>Pixelated / Scharfe Kanten</span>
+            <input type="checkbox" id="pixelatedToggle" />
+          </label>
+          <label class="toggle-row">
+            <span>Onion Skin (vorheriges Frame)</span>
+            <input type="checkbox" id="onionSkinToggle" />
+          </label>
+          <label class="toggle-row">
+            <span>Zentrierungs-Fadenkreuz</span>
+            <input type="checkbox" id="crosshairToggle" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Raster auf Gesamtansicht</span>
+            <input type="checkbox" id="sheetGridToggle" checked />
+          </label>
+        </div>
+      </section>
+
+      <!-- Three.js UV Readout -->
+      <section class="card">
+        <div class="card-title">
+          <span>Three.js UV-Koordinaten</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">y=0 unten</span>
+        </div>
+        <div class="uv-box">
+          <div class="uv-item"><span>repeat.x</span><strong id="uvRepeatX">0.250</strong></div>
+          <div class="uv-item"><span>repeat.y</span><strong id="uvRepeatY">0.250</strong></div>
+          <div class="uv-item"><span>offset.x</span><strong id="uvOffsetX">0.000</strong></div>
+          <div class="uv-item"><span>offset.y</span><strong id="uvOffsetY">0.750</strong></div>
+        </div>
+        <p class="hint">
+          In Three.js liegt Zeile 0 (oben im Bild) auf <span class="mono">offset.y = 1 - repeat.y</span>.
+        </p>
+      </section>
+    </aside>
+
+    <!-- Main Preview Area -->
+    <main>
+      <div class="stage-toolbar">
+        <div class="row">
+          <button id="playPauseBtn" class="primary">⏸ Pause</button>
+          <button id="prevFrameBtn" title="Vorheriges Frame (Pfeil links)">⏮ Zurück</button>
+          <button id="nextFrameBtn" title="Nächstes Frame (Pfeil rechts)">Weiter ⏭</button>
+        </div>
+        <div class="row">
+          <span class="badge gold" id="frameBadge">Frame 1 / 4</span>
+          <span class="badge" id="dirBadge">Reihe 0 (0°)</span>
+        </div>
+      </div>
+
+      <div class="canvas-grid split" id="canvasGrid">
+        <!-- Live Animation Viewport -->
+        <section class="viewport-card">
+          <div class="viewport-header">
+            <span>Live-Animationsvorschau</span>
+            <span class="mono" id="previewResolution">—</span>
+          </div>
+          <div class="viewport-body bg-checker" id="previewBg">
+            <canvas id="previewCanvas" width="400" height="400"></canvas>
+            <div class="empty-state" id="emptyState">
+              <div class="icon">🎞️</div>
+              <h2>WebP- oder PNG-Datei hierher ziehen</h2>
+              <p>Oder klicke hier, um ein lokales 2,5D-Sprite-Sheet auszuwählen (z. B. <code>bergloewe_walk_4way.webp</code> oder <code>windmill_2_turn_4way.webp</code>).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full Sprite Sheet Viewport -->
+        <section class="viewport-card" id="sheetCard">
+          <div class="viewport-header">
+            <span>Gesamtes Sprite-Sheet (mit Raster)</span>
+            <span class="mono" id="sheetHint">Klicke eine Zelle an</span>
+          </div>
+          <div class="viewport-body bg-checker" id="sheetBg">
+            <canvas id="sheetCanvas" width="400" height="400" style="cursor:pointer;"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- State ---
+      const state = {
+        img: null,
+        objectUrl: null,
+        fileName: '',
+        fileSize: 0,
+        rows: 4,
+        cols: 4,
+        currentRow: 0,
+        currentCol: 0,
+        fps: 6,
+        zoom: 1.5,
+        playing: true,
+        autoRotate: false,
+        showSheet: true,
+        showGrid: true,
+        onionSkin: false,
+        crosshair: true,
+        pixelated: false,
+        bgMode: 'checker',
+        customBg: '#4a6b48',
+        lastFrameTime: 0,
+        lastRotateTime: 0,
+        rotateIntervalMs: 2500
+      };
+
+      const ANGLE_LABELS = ['0°', '90°', '180°', '270°'];
+
+      // --- DOM Elements ---
+      const fileInput = document.getElementById('fileInput');
+      const openFileBtn = document.getElementById('openFileBtn');
+      const toggleSheetBtn = document.getElementById('toggleSheetBtn');
+      const dragOverlay = document.getElementById('dragOverlay');
+      const emptyState = document.getElementById('emptyState');
+      const statusMsg = document.getElementById('statusMsg');
+
+      const metaName = document.getElementById('metaName');
+      const metaDims = document.getElementById('metaDims');
+      const metaSize = document.getElementById('metaSize');
+      const metaFrame = document.getElementById('metaFrame');
+
+      const presetSelect = document.getElementById('presetSelect');
+      const rowsInput = document.getElementById('rowsInput');
+      const colsInput = document.getElementById('colsInput');
+
+      const directionButtons = document.getElementById('directionButtons');
+      const autoRotateBtn = document.getElementById('autoRotateBtn');
+
+      const fpsSlider = document.getElementById('fpsSlider');
+      const fpsValue = document.getElementById('fpsValue');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const zoomValue = document.getElementById('zoomValue');
+      const bgSelect = document.getElementById('bgSelect');
+      const bgColorPicker = document.getElementById('bgColorPicker');
+
+      const pixelatedToggle = document.getElementById('pixelatedToggle');
+      const onionSkinToggle = document.getElementById('onionSkinToggle');
+      const crosshairToggle = document.getElementById('crosshairToggle');
+      const sheetGridToggle = document.getElementById('sheetGridToggle');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const prevFrameBtn = document.getElementById('prevFrameBtn');
+      const nextFrameBtn = document.getElementById('nextFrameBtn');
+
+      const frameBadge = document.getElementById('frameBadge');
+      const dirBadge = document.getElementById('dirBadge');
+      const previewResolution = document.getElementById('previewResolution');
+
+      const uvRepeatX = document.getElementById('uvRepeatX');
+      const uvRepeatY = document.getElementById('uvRepeatY');
+      const uvOffsetX = document.getElementById('uvOffsetX');
+      const uvOffsetY = document.getElementById('uvOffsetY');
+
+      const canvasGrid = document.getElementById('canvasGrid');
+      const sheetCard = document.getElementById('sheetCard');
+      const previewBg = document.getElementById('previewBg');
+      const sheetBg = document.getElementById('sheetBg');
+
+      const previewCanvas = document.getElementById('previewCanvas');
+      const pCtx = previewCanvas.getContext('2d');
+      const sheetCanvas = document.getElementById('sheetCanvas');
+      const sCtx = sheetCanvas.getContext('2d');
+
+      // --- Helpers ---
+      function showStatus(text, type = 'ok') {
+        statusMsg.textContent = text;
+        statusMsg.className = 'status-msg show ' + type;
+      }
+
+      function clearStatus() {
+        statusMsg.className = 'status-msg';
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1).replace('.', ',') + ' kB';
+        return (kb / 1024).toFixed(2).replace('.', ',') + ' MB';
+      }
+
+      function getDirectionLabel(row) {
+        if (state.rows === 4) {
+          return `Reihe ${row} (${ANGLE_LABELS[row] || ''})`;
+        }
+        return `Reihe ${row}`;
+      }
+
+      function buildDirectionButtons() {
+        directionButtons.innerHTML = '';
+        for (let r = 0; r < state.rows; r++) {
+          const btn = document.createElement('button');
+          btn.textContent = state.rows === 4 ? ANGLE_LABELS[r] : `R${r}`;
+          btn.title = getDirectionLabel(r);
+          if (r === state.currentRow) btn.classList.add('active');
+          btn.addEventListener('click', () => {
+            state.currentRow = r;
+            state.lastRotateTime = performance.now();
+            updateUI();
+            renderAll();
+          });
+          directionButtons.appendChild(btn);
+        }
+      }
+
+      function applyBackground() {
+        const classes = ['bg-checker', 'bg-dark', 'bg-light', 'bg-desert'];
+        previewBg.classList.remove(...classes);
+        sheetBg.classList.remove(...classes);
+        previewBg.style.backgroundColor = '';
+        sheetBg.style.backgroundColor = '';
+
+        if (state.bgMode === 'custom') {
+          bgColorPicker.style.display = 'block';
+          previewBg.style.backgroundColor = state.customBg;
+          sheetBg.style.backgroundColor = state.customBg;
+        } else {
+          bgColorPicker.style.display = 'none';
+          const cls = 'bg-' + state.bgMode;
+          previewBg.classList.add(cls);
+          sheetBg.classList.add(cls);
+        }
+      }
+
+      function updateMetadata() {
+        if (!state.img) {
+          metaName.textContent = '—';
+          metaDims.textContent = '—';
+          metaSize.textContent = '—';
+          metaFrame.textContent = '—';
+          previewResolution.textContent = '—';
+          return;
+        }
+        const fw = Math.round((state.img.naturalWidth / state.cols) * 10) / 10;
+        const fh = Math.round((state.img.naturalHeight / state.rows) * 10) / 10;
+        metaName.textContent = state.fileName;
+        metaDims.textContent = `${state.img.naturalWidth} × ${state.img.naturalHeight} px`;
+        metaSize.textContent = formatBytes(state.fileSize);
+        metaFrame.textContent = `${fw} × ${fh} px`;
+        previewResolution.textContent = `${fw}×${fh} px @ ${state.zoom.toFixed(1)}×`;
+      }
+
+      function updateUI() {
+        // Clamp indices
+        if (state.currentRow >= state.rows) state.currentRow = 0;
+        if (state.currentCol >= state.cols) state.currentCol = 0;
+
+        frameBadge.textContent = `Frame ${state.currentCol + 1} / ${state.cols}`;
+        dirBadge.textContent = getDirectionLabel(state.currentRow);
+
+        playPauseBtn.textContent = state.playing ? '⏸ Pause' : '▶ Abspielen';
+        autoRotateBtn.classList.toggle('active', state.autoRotate);
+
+        // Direction button highlights
+        const buttons = directionButtons.querySelectorAll('button');
+        buttons.forEach((b, idx) => b.classList.toggle('active', idx === state.currentRow));
+
+        // Pixelated class
+        previewCanvas.classList.toggle('pixelated', state.pixelated);
+        sheetCanvas.classList.toggle('pixelated', state.pixelated);
+
+        // Three.js UV coordinates (y=0 is bottom in WebGL/Three.js)
+        const rx = 1 / state.cols;
+        const ry = 1 / state.rows;
+        const ox = state.currentCol * rx;
+        const oy = (state.rows - 1 - state.currentRow) * ry;
+
+        uvRepeatX.textContent = rx.toFixed(3);
+        uvRepeatY.textContent = ry.toFixed(3);
+        uvOffsetX.textContent = ox.toFixed(3);
+        uvOffsetY.textContent = oy.toFixed(3);
+
+        updateMetadata();
+      }
+
+      // --- File Loading ---
+      function loadFile(file) {
+        if (!file) return;
+        const isValidType =
+          file.type === 'image/webp' ||
+          file.type === 'image/png' ||
+          /\.(webp|png)$/i.test(file.name);
+
+        if (!isValidType) {
+          showStatus('Bitte eine .webp- oder .png-Datei auswählen.', 'error');
+          return;
+        }
+
+        try {
+          if (state.objectUrl) {
+            URL.revokeObjectURL(state.objectUrl);
+          }
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            state.img = img;
+            state.objectUrl = url;
+            state.fileName = file.name;
+            state.fileSize = file.size;
+            state.currentCol = 0;
+            state.currentRow = 0;
+            emptyState.style.display = 'none';
+            showStatus(`Geladen: ${file.name} (${img.naturalWidth}×${img.naturalHeight} px)`, 'ok');
+            buildDirectionButtons();
+            updateUI();
+            renderAll();
+          };
+          img.onerror = () => {
+            showStatus('Bild konnte nicht geladen werden. Ist die Datei beschädigt?', 'error');
+          };
+          img.src = url;
+        } catch (err) {
+          showStatus('Fehler beim Lesen der Datei: ' + err.message, 'error');
+        }
+      }
+
+      // --- Rendering ---
+      function renderPreview() {
+        if (!state.img) {
+          pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+          return;
+        }
+
+        const sw = state.img.naturalWidth / state.cols;
+        const sh = state.img.naturalHeight / state.rows;
+        const drawW = Math.max(1, Math.round(sw * state.zoom));
+        const drawH = Math.max(1, Math.round(sh * state.zoom));
+
+        // Resize canvas only when needed for crispness
+        if (previewCanvas.width !== drawW || previewCanvas.height !== drawH) {
+          previewCanvas.width = drawW;
+          previewCanvas.height = drawH;
+        }
+
+        pCtx.clearRect(0, 0, drawW, drawH);
+        pCtx.imageSmoothingEnabled = !state.pixelated;
+
+        // Optional Onion Skin (previous frame faintly behind current frame)
+        if (state.onionSkin && state.cols > 1) {
+          const prevCol = (state.currentCol - 1 + state.cols) % state.cols;
+          pCtx.save();
+          pCtx.globalAlpha = 0.28;
+          pCtx.drawImage(
+            state.img,
+            prevCol * sw,
+            state.currentRow * sh,
+            sw,
+            sh,
+            0,
+            0,
+            drawW,
+            drawH
+          );
+          pCtx.restore();
+        }
+
+        // Current Active Frame
+        pCtx.drawImage(
+          state.img,
+          state.currentCol * sw,
+          state.currentRow * sh,
+          sw,
+          sh,
+          0,
+          0,
+          drawW,
+          drawH
+        );
+
+        // Optional Center Crosshair Overlay
+        if (state.crosshair) {
+          pCtx.save();
+          pCtx.strokeStyle = 'rgba(216, 158, 67, 0.72)';
+          pCtx.lineWidth = 1;
+          pCtx.setLineDash([5, 4]);
+
+          const cx = Math.round(drawW / 2) + 0.5;
+          const cy = Math.round(drawH / 2) + 0.5;
+
+          pCtx.beginPath();
+          pCtx.moveTo(cx, 0);
+          pCtx.lineTo(cx, drawH);
+          pCtx.moveTo(0, cy);
+          pCtx.lineTo(drawW, cy);
+          pCtx.stroke();
+
+          // Small center dot
+          pCtx.setLineDash([]);
+          pCtx.fillStyle = '#d89e43';
+          pCtx.beginPath();
+          pCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        }
+      }
+
+      function renderSheet() {
+        if (!state.img || !state.showSheet) {
+          sCtx.clearRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+          return;
+        }
+
+        const w = state.img.naturalWidth;
+        const h = state.img.naturalHeight;
+        // Cap displayed sheet resolution for smooth performance on huge sheets
+        const maxSide = 900;
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+
+        if (sheetCanvas.width !== cw || sheetCanvas.height !== ch) {
+          sheetCanvas.width = cw;
+          sheetCanvas.height = ch;
+        }
+
+        sCtx.clearRect(0, 0, cw, ch);
+        sCtx.imageSmoothingEnabled = !state.pixelated;
+        sCtx.drawImage(state.img, 0, 0, cw, ch);
+
+        const cellW = cw / state.cols;
+        const cellH = ch / state.rows;
+
+        // Grid Overlay
+        if (state.showGrid) {
+          sCtx.save();
+          sCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          sCtx.lineWidth = 1;
+          for (let c = 1; c < state.cols; c++) {
+            const x = Math.round(c * cellW) + 0.5;
+            sCtx.beginPath();
+            sCtx.moveTo(x, 0);
+            sCtx.lineTo(x, ch);
+            sCtx.stroke();
+          }
+          for (let r = 1; r < state.rows; r++) {
+            const y = Math.round(r * cellH) + 0.5;
+            sCtx.beginPath();
+            sCtx.moveTo(0, y);
+            sCtx.lineTo(cw, y);
+            sCtx.stroke();
+          }
+          sCtx.restore();
+        }
+
+        // Highlight active cell
+        sCtx.save();
+        sCtx.strokeStyle = '#d89e43';
+        sCtx.lineWidth = 3;
+        sCtx.strokeRect(
+          state.currentCol * cellW + 1.5,
+          state.currentRow * cellH + 1.5,
+          Math.max(1, cellW - 3),
+          Math.max(1, cellH - 3)
+        );
+        sCtx.fillStyle = 'rgba(216, 158, 67, 0.14)';
+        sCtx.fillRect(
+          state.currentCol * cellW,
+          state.currentRow * cellH,
+          cellW,
+          cellH
+        );
+        sCtx.restore();
+      }
+
+      function renderAll() {
+        renderPreview();
+        renderSheet();
+      }
+
+      // --- Animation Loop ---
+      function tick(now) {
+        if (state.img) {
+          if (state.playing && state.cols > 1) {
+            const interval = 1000 / state.fps;
+            if (now - state.lastFrameTime >= interval) {
+              state.currentCol = (state.currentCol + 1) % state.cols;
+              state.lastFrameTime = now;
+              updateUI();
+              renderAll();
+            }
+          }
+
+          if (state.autoRotate && state.rows > 1) {
+            if (now - state.lastRotateTime >= state.rotateIntervalMs) {
+              state.currentRow = (state.currentRow + 1) % state.rows;
+              state.lastRotateTime = now;
+              updateUI();
+              renderAll();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // --- Events ---
+      openFileBtn.addEventListener('click', () => fileInput.click());
+      emptyState.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadFile(e.target.files[0]);
+        }
+        fileInput.value = '';
+      });
+
+      // Global Drag & Drop
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dragOverlay.classList.add('visible');
+      });
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dragOverlay.classList.remove('visible');
+        }
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dragOverlay.classList.remove('visible');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Sheet Click -> Jump to Cell
+      sheetCanvas.addEventListener('click', (e) => {
+        if (!state.img) return;
+        const rect = sheetCanvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const col = Math.min(state.cols - 1, Math.max(0, Math.floor(x * state.cols)));
+        const row = Math.min(state.rows - 1, Math.max(0, Math.floor(y * state.rows)));
+        state.currentCol = col;
+        state.currentRow = row;
+        state.lastFrameTime = performance.now();
+        updateUI();
+        renderAll();
+      });
+
+      // Preset & Grid Inputs
+      presetSelect.addEventListener('change', () => {
+        const val = presetSelect.value;
+        if (val === '4x4') {
+          state.rows = 4; state.cols = 4;
+        } else if (val === '2x2') {
+          state.rows = 2; state.cols = 2;
+        } else if (val === '1x4') {
+          state.rows = 1; state.cols = 4;
+        }
+        rowsInput.value = state.rows;
+        colsInput.value = state.cols;
+        buildDirectionButtons();
+        updateUI();
+        renderAll();
+      });
+
+      function onCustomGridChange() {
+        const r = Math.min(16, Math.max(1, parseInt(rowsInput.value, 10) || 1));
+        const c = Math.min(16, Math.max(1, parseInt(colsInput.value, 10) || 1));
+        state.rows = r;
+        state.cols = c;
+        rowsInput.value = r;
+        colsInput.value = c;
+        if (r === 4 && c === 4) presetSelect.value = '4x4';
+        else if (r === 2 && c === 2) presetSelect.value = '2x2';
+        else if (r === 1 && c === 4) presetSelect.value = '1x4';
+        else presetSelect.value = 'custom';
+        buildDirectionButtons();
+        updateUI();
+        renderAll();
+      }
+      rowsInput.addEventListener('input', onCustomGridChange);
+      colsInput.addEventListener('input', onCustomGridChange);
+
+      // Playback Controls
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        state.lastFrameTime = performance.now();
+        updateUI();
+      });
+
+      prevFrameBtn.addEventListener('click', () => {
+        state.playing = false;
+        state.currentCol = (state.currentCol - 1 + state.cols) % state.cols;
+        updateUI();
+        renderAll();
+      });
+
+      nextFrameBtn.addEventListener('click', () => {
+        state.playing = false;
+        state.currentCol = (state.currentCol + 1) % state.cols;
+        updateUI();
+        renderAll();
+      });
+
+      autoRotateBtn.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        state.lastRotateTime = performance.now();
+        updateUI();
+      });
+
+      // Sliders & Toggles
+      fpsSlider.addEventListener('input', () => {
+        state.fps = parseInt(fpsSlider.value, 10);
+        fpsValue.textContent = `${state.fps} FPS`;
+      });
+
+      zoomSlider.addEventListener('input', () => {
+        state.zoom = parseFloat(zoomSlider.value);
+        zoomValue.textContent = `${state.zoom.toFixed(1)}×`;
+        updateMetadata();
+        renderPreview();
+      });
+
+      bgSelect.addEventListener('change', () => {
+        state.bgMode = bgSelect.value;
+        applyBackground();
+      });
+
+      bgColorPicker.addEventListener('input', () => {
+        state.customBg = bgColorPicker.value;
+        applyBackground();
+      });
+
+      pixelatedToggle.addEventListener('change', () => {
+        state.pixelated = pixelatedToggle.checked;
+        updateUI();
+        renderAll();
+      });
+
+      onionSkinToggle.addEventListener('change', () => {
+        state.onionSkin = onionSkinToggle.checked;
+        renderPreview();
+      });
+
+      crosshairToggle.addEventListener('change', () => {
+        state.crosshair = crosshairToggle.checked;
+        renderPreview();
+      });
+
+      sheetGridToggle.addEventListener('change', () => {
+        state.showGrid = sheetGridToggle.checked;
+        renderSheet();
+      });
+
+      toggleSheetBtn.addEventListener('click', () => {
+        state.showSheet = !state.showSheet;
+        toggleSheetBtn.classList.toggle('active', state.showSheet);
+        sheetCard.style.display = state.showSheet ? 'flex' : 'none';
+        canvasGrid.classList.toggle('split', state.showSheet);
+        renderSheet();
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.playing = !state.playing;
+          state.lastFrameTime = performance.now();
+          updateUI();
+        } else if (e.code === 'ArrowRight') {
+          state.playing = false;
+          state.currentCol = (state.currentCol + 1) % state.cols;
+          updateUI();
+          renderAll();
+        } else if (e.code === 'ArrowLeft') {
+          state.playing = false;
+          state.currentCol = (state.currentCol - 1 + state.cols) % state.cols;
+          updateUI();
+          renderAll();
+        } else if (e.code === 'ArrowDown') {
+          state.currentRow = (state.currentRow + 1) % state.rows;
+          updateUI();
+          renderAll();
+        } else if (e.code === 'ArrowUp') {
+          state.currentRow = (state.currentRow - 1 + state.rows) % state.rows;
+          updateUI();
+          renderAll();
+        }
+      });
+
+      // --- Init ---
+      window.addEventListener('load', () => {
+        buildDirectionButtons();
+        applyBackground();
+        updateUI();
+        state.lastFrameTime = performance.now();
+        state.lastRotateTime = performance.now();
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
